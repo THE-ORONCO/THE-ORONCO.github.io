@@ -6,7 +6,7 @@ weight = 50
 [extra]
 status = "in progress"
 role = "Solo"
-tools = ["Go", "HTMX", "Mustache", "SQLite", "Docker"]
+tools = ["Go", "HTMX", "SQLite", "Docker"]
 tags = ["tools", "web", "databases"]
 # The repository isn't public, so a link would 404 for visitors. Add one once it's public:
 # links = [{ label = "Source on Codeberg", url = "https://codeberg.org/fio/prosumer" }]
@@ -29,7 +29,7 @@ an integrated database**.
 ## What I did
 
 ### A deliberately small stack
-prosumer is written in Go. The frontend is server-rendered Mustache templates with HTMX for interactivity, so there is
+prosumer is written in Go. The frontend is server-rendered with Go's standard `html/template` and uses HTMX for partial page updates, so there is
 no JavaScript build step and no SPA framework. For the database I use [modernc.org/sqlite](https://pkg.go.dev/modernc.org/sqlite),
 a pure-Go port of SQLite. It removes the need for cgo and C libraries, so the binary builds and cross-compiles easily
 and the container stays small. I kept other dependencies to a minimum for the same reason.

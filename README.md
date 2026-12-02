@@ -59,18 +59,3 @@ One-time setup: **Settings → Pages → Source: GitHub Actions**.
 
 
 
-# TODO
-
-- [ ] add some playable WASM demos
-- [ ] add some live shaders
-- [ ] new style for the web page
-- [ ] fill out contents for the pages
-  - [ ] add the actual problem and how I solved it for each project
-  - [ ] write text
-  - [ ] add images
-  - [ ] add playable demos where possible
-  - [ ] add info about me
-- [ ] add some juice to the pages (animations and reactivity to hover) 
-- [x] add multi-language support for german and english for each page
-- [x] light and dark mode
-- [ ] add a gay / trans theme (hidden and only settable via url param)

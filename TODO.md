@@ -1,0 +1,69 @@
+# TODO
+
+- [ ] add some playable WASM demos
+- [ ] add some live shaders
+- [ ] new style for the web page
+- [ ] fill out contents for the pages
+  - [ ] add the actual problem and how I solved it for each project
+    - [x] AIsteroids, Jurassic Fried Chicken, ECShmup, prosumer, WPF Snake (English)
+    - [ ] Münchhausen on the Moon (once development is further along)
+    - [ ] prosumer: add a concrete SQLite query example (what was slow, why, which index/schema change fixed it)
+    - [ ] ECShmup: add entity counts / frame times once development settles
+    - [ ] German translations (`index.de.md`) of the new project texts
+  - [ ] write text
+  - [ ] add images (every project gets a `thumbnail` + `gallery`; files go next to `index.md`, as .webp). Simplest first:
+    - [ ] Jurassic Fried Chicken: convert `assets/Cover.png` → `thumb.webp`, use `Cover.gif` in the gallery
+    - [ ] WPF Snake: run it once on Windows, take a gameplay screenshot; add `ClassDiagram.png` locally instead of the raw.githubusercontent link
+    - [ ] Jurassic Fried Chicken: take 2–3 gameplay screenshots (boss attacks, pepper outline on different backgrounds)
+    - [ ] ECShmup: take screenshots from the wasm build (not the Kenney preview images, they're third-party)
+    - [ ] AIsteroids: extract stills from `recordings/ship-*.mp4` (ffmpeg) for thumbnail + gallery
+    - [ ] AIsteroids: cut a ship-1 vs ship-5 comparison, upload to YouTube, set the `video` field
+    - [ ] Münchhausen: export concept art (`.clip` / `.aseprite`) to PNG/WebP once the page is written
+    - [ ] prosumer: set up a demo instance with a throwaway DB and public feeds (no personal subscriptions!), take screenshots
+    - [ ] prosumer: optional short screen recording of reading / filtering, as a GIF or YouTube video
+  - [ ] add playable demos where possible (GitHub Pages can't set COOP/COEP headers → only single-threaded builds; demos are embedded via `demo = { type = "iframe", url = "...", poster = "..." }`). Simplest first:
+    - [ ] ECShmup (wasm build already exists, ~1.7 MB, no threads)
+      - [ ] build `wasm-release`, copy `ECS_shmup.{html,js,wasm,data}` to `static/demos/ecshmup/` (repo is private, so no Pages deploy from it)
+      - [ ] check that it runs inside the iframe (focus / keyboard input, canvas size), adjust the emscripten shell if needed
+      - [ ] set the `demo` field + poster image
+      - [ ] optional: script/task in the ECShmup repo that builds and copies the demo into the site repo
+    - [ ] Jurassic Fried Chicken (Web preset exists, threads already off)
+      - [ ] export with the standard (non-.NET) Godot 4.6 editor; check the `[dotnet]` section / state-charts C# folder don't block the export
+      - [ ] test in the browser: pepper outline shader in the Compatibility renderer, audio start after click, performance
+      - [ ] add a GitHub Action in the repo that exports Web and deploys to Pages → `the-oronco.com/jurrassic-fried-chicken/`
+      - [ ] set the `demo` field (URL already commented in the frontmatter) + poster
+      - [ ] optional: link the itch.io jam submission
+    - [ ] AIsteroids (blocked by C#: Godot 4.6 can't web-export .NET projects; the only C# is the ONNX wrapper)
+      - [ ] Python script: read `models/ship-*.onnx`, dump the policy MLP weights + activation to JSON
+      - [ ] GDScript MLP inference (matmul + activation) that matches the `ONNXModel.run_inference` interface
+      - [ ] verify outputs match ONNX Runtime for the same observations (small test)
+      - [ ] switch `ship_brain_2d.gd` / `onnx_file_db.gd` to the GDScript inference, remove the C# wrapper, `.csproj`, `.sln` and the "C#" feature
+      - [ ] hide training / record modes in web builds (`OS.has_feature("web")`)
+      - [ ] add a Web export preset (threads off, Compatibility renderer), test visuals + performance
+      - [ ] GitHub Action: export Web and deploy to Pages → `the-oronco.com/AIseroids/`, set the `demo` field
+    - [ ] WPF Snake (optional, low priority: WPF is Windows-only)
+      - [ ] port the Views to Avalonia (browser target); Models stay unchanged, ViewModels need small adjustments
+      - [ ] move the timer out of the model while at it (steppable, testable, see "In hindsight" on the page)
+      - [ ] build the browser target, copy it to `static/demos/wpf-snake/` or deploy via Pages, set the `demo` field
+      - [ ] update the page: the MVVM split made the port possible without touching the game logic
+    - [ ] Münchhausen (later: `game/` is still empty)
+      - [ ] check whether the FMOD GDExtension supports web; if not, decide between a web-only audio fallback and no demo
+      - [ ] once playable: web export (threads off), deploy (repo is private → `static/demos/` or itch.io), set the `demo` field
+    - [ ] prosumer: no playable demo (server app); screenshots / video only, see "add images"
+  - [ ] add info about me
+- [ ] add some juice to the pages (animations and reactivity to hover) 
+- [x] add multi-language support for german and english for each page
+- [x] light and dark mode
+- [ ] add a gay / trans theme (hidden and only settable via url param)
+- [ ] clean up all projects (long term)
+  - [ ] add docs
+  - [ ] add screenshots
+  - [ ] add links to deployed versions (e.g. itch.io links)
+  - [ ] add build artifacts to the GitHub release tab
+  - [ ] clean up code and fix bugs
+  - [ ] add testing
+- [ ] add more projects
+  - [ ] shaders
+    - [ ] re-build many of inigo quillez examples
+    - [ ] re-build many of ben clowards examples
+  - [ ] custom Godot build setup for minimal web / release builds and small projects

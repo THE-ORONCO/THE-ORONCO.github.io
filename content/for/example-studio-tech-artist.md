@@ -7,6 +7,10 @@ title = "Technical Artist at Example Studio"
 [extra]
 company = "Example Studio"
 position = "Technical Artist"
+# Optional first-visit look (only application pages support this). URL params like
+# ?theme=dark&lang=de and the visitor's own choices in the header still win.
+# default_theme = "dark"   # "light" | "dark"; leave out to follow the visitor's system
+# default_lang = "de"      # sends visitors to example-studio-tech-artist.de.md
 
 [[extra.projects]]
 id = "jurassic-fried-chicken"

@@ -1,19 +1,33 @@
-{#- Card for one project. note: optional per-application markdown blurb. -#}
-{% component project_card(project: map, note: string = "") %}
-<article class="card">
-  <a class="card__link" href="{{ project.permalink }}">
+{#-
+  Card for one project. note: optional per-application markdown blurb.
+  project: the default-language page. When `lang` differs and a translation exists, its title, description
+  and link are used (other fields come from the default-language page); otherwise the card links the
+  default-language page and is marked as such.
+-#}
+{% component project_card(project: map, note: string = "", lang: string = "en") %}
+{%- set shown = project %}
+{%- set fallback = false %}
+{%- if project.lang != lang %}
+  {%- if [t for t in project.translations if t.lang == lang] | length > 0 %}
+    {%- set shown = get_page(path=project.relative_path, lang=lang) %}
+  {%- else %}{% set fallback = true %}{% endif %}
+{%- endif %}
+{%- set tools = shown.extra.tools | default(value=project.extra.tools | default(value=[])) %}
+<article class="card"{% if fallback %} lang="{{ project.lang }}"{% endif %}>
+  <a class="card__link" href="{{ shown.permalink }}">
     {%- if project.extra.thumbnail %}
     <img class="card__thumb" src="{{ project.permalink ~ project.extra.thumbnail }}" alt="" loading="lazy" decoding="async">
     {%- else %}
     <div class="card__thumb"></div>
     {%- endif %}
-    <h3 class="card__title">{{ project.title }}{% if project.extra.status == "in progress" %} <span class="badge">in progress</span>{% endif %}</h3>
+    <h3 class="card__title">{{ shown.title }}{% if project.extra.status == "in progress" %} <span class="badge" lang="{{ lang }}">{{ trans(key="in_progress", lang=lang) }}</span>{% endif %}
+      {%- if fallback %} <span class="badge" lang="{{ lang }}">{{ trans(key="only_in_default", lang=lang) }}</span>{% endif %}</h3>
   </a>
-  {%- if project.description %}<p>{{ project.description }}</p>{% endif %}
-  {%- if note %}<p class="card__note">{{ note | markdown(inline=true) | safe }}</p>{% endif %}
-  {%- if project.extra.tools %}
+  {%- if shown.description %}<p>{{ shown.description }}</p>{% endif %}
+  {%- if note %}<p class="card__note" lang="{{ lang }}">{{ note | markdown(inline=true) | safe }}</p>{% endif %}
+  {%- if tools %}
   <ul class="tags">
-    {%- for tool in project.extra.tools %}<li>{{ tool }}</li>{% endfor %}
+    {%- for tool in tools %}<li>{{ tool }}</li>{% endfor %}
   </ul>
   {%- endif %}
 </article>
@@ -26,7 +40,7 @@
               Loaded on click, so pages with WASM/WebGL demos stay light.
     gallery = ["file.webp", ...]   (files next to the project's index.md)
 -#}
-{% component project_media(project: map) %}
+{% component project_media(project: map, lang: string = "en") %}
 {%- set e = project.extra %}
 {%- if e.video %}
   {%- set aspect = e.video.aspect | default(value="16/9") %}
@@ -45,7 +59,7 @@
   <button type="button" class="embed__play" data-src="{{ e.demo.url }}" data-title="{{ project.title }} demo"
     {%- if e.demo.poster %} style="background-image:url('{{ project.permalink ~ e.demo.poster }}')"{% endif %}
     onclick="var f=document.createElement('iframe');f.src=this.dataset.src;f.title=this.dataset.title;f.allow='fullscreen; gamepad; xr-spatial-tracking';f.allowFullscreen=true;this.replaceWith(f)">
-    <span>&#9654; Launch interactive demo</span>
+    <span>&#9654; {{ trans(key="launch_demo", lang=lang) }}</span>
   </button>
 </div>
 {%- endif %}

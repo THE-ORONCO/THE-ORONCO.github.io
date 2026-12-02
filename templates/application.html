@@ -1,15 +1,35 @@
 {% extends "base.html" %}
 {#-
-  Curated portfolio for one application (content/for/*.md).
+  Curated portfolio for one application (content/for/*.md, German: content/for/*.de.md).
     [[extra.projects]]  id = "<folder name in content/portfolio/>", note = "optional markdown"
   Unknown ids fail the build.
+
+  Landing defaults (optional, only on these pages) for visitors who haven't picked anything yet:
+    [extra]
+    default_theme = "light" | "dark"   # omitted: follow the visitor's system setting
+    default_lang  = "de"               # redirects to that translation of this page, if it exists
+  URL params (?theme=dark&lang=de) and the visitor's own choices still take precedence.
+  A translation (*.de.md) inherits these from the default-language file unless it sets its own.
 -#}
 {% block title %}{{ page.title }} · {{ config.title }}{% endblock %}
 {% block head %}
   <meta name="robots" content="noindex, nofollow">
 {% endblock %}
+{% block landing_defaults -%}
+{%- set has_base = [t for t in page.translations if t.lang == config.default_language] | length > 0 %}
+{%- if page.lang != config.default_language and has_base %}
+  {%- set base = get_page(path=page.relative_path | replace(from="." ~ page.lang ~ ".md", to=".md"), lang=config.default_language) %}
+{%- else %}
+  {%- set base = page %}
+{%- endif %}
+{%- set dt = page.extra.default_theme | default(value=base.extra.default_theme | default(value="")) %}
+{%- set dl = page.extra.default_lang | default(value=base.extra.default_lang | default(value="")) %}
+{%- if dt and dt != "light" and dt != "dark" %}{{ throw(message="content/" ~ page.relative_path ~ ": default_theme must be \"light\" or \"dark\", got '" ~ dt ~ "'") }}{% endif %}
+{%- if dl and dl not in config.extra.languages %}{{ throw(message="content/" ~ page.relative_path ~ ": default_lang '" ~ dl ~ "' is not in config.extra.languages") }}{% endif %}
+{"theme": {{ dt | json_encode | safe }}, "lang": {{ dl | json_encode | safe }}}
+{%- endblock %}
 {% block content %}
-{%- set portfolio = get_section(path="portfolio/_index.md") %}
+{%- set portfolio = get_section(path="portfolio/_index.md", lang=config.default_language) %}
 <article class="application">
   <h1>{{ page.extra.position | default(value=page.title) }}{% if page.extra.company %} &middot; {{ page.extra.company }}{% endif %}</h1>
   {{ page.content | safe }}
@@ -19,9 +39,9 @@
       {%- if matches | length == 0 %}{{ throw(message="content/" ~ page.relative_path ~ ": unknown project id '" ~ item.id ~ "'") }}{% endif %}
       {%- set project = matches | first %}
       {%- set note = item.note | default(value="") %}
-      {{ <project_card project={project} note={note} /> }}
+      {{ <project_card project={project} note={note} lang={lang} /> }}
     {%- endfor %}
   </div>
-  <p>More work: <a href="{{ get_url(path='@/portfolio/_index.md') }}">full portfolio</a></p>
+  <p>{{ trans(key="more_work", lang=lang) }} <a href="{{ get_url(path='@/portfolio/_index.md', lang=lang) }}">{{ trans(key="full_portfolio", lang=lang) }}</a></p>
 </article>
 {% endblock %}

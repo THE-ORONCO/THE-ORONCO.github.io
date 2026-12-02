@@ -14,7 +14,66 @@ theme = "catppuccin-mocha"
 
 [extra]
 author = "THE_ORONCO"
+# Order of the language menu; every code except the default needs a [languages.<code>] table
+languages = ["en", "de"]
+# `key` is looked up in the [translations] tables below
 nav = [
-  { name = "Portfolio", path = "/portfolio/" },
-  { name = "Blog", path = "/blog/" },
+  { key = "nav_portfolio", path = "@/portfolio/_index.md" },
+  { key = "nav_blog", path = "@/blog/_index.md" },
 ]
+
+# ---- Languages ----
+# German pages live next to the English ones as `<name>.de.md` (or `index.de.md` in a
+# project folder) and are served under /de/. Pages without a German file fall back to
+# English in listings. UI strings for each language are below.
+
+[languages.de]
+title = "THE_ORONCO"
+description = "Tech Art, Shader, Tools & Spiele"
+
+# date_* use UTS-35 patterns (https://unicode.org/reports/tr35/tr35-dates.html#Date_Field_Symbol_Table)
+[translations]
+language_name = "English"
+nav_portfolio = "Portfolio"
+nav_blog = "Blog"
+language = "Language"
+not_translated = "not translated yet"
+only_in_default = "English only"
+theme_toggle = "Toggle light/dark mode"
+in_progress = "in progress"
+all_projects = "All projects"
+status = "Status"
+role = "Role"
+date = "Date"
+tools = "Tools"
+launch_demo = "Launch interactive demo"
+more_work = "More work:"
+full_portfolio = "full portfolio"
+not_found = "Nothing here."
+go_home = "Go home"
+date_long = "MMMM d, y"
+date_month = "MMMM y"
+date_locale = "en-US"
+
+[languages.de.translations]
+language_name = "Deutsch"
+nav_portfolio = "Portfolio"
+nav_blog = "Blog"
+language = "Sprache"
+not_translated = "noch nicht übersetzt"
+only_in_default = "nur auf Englisch"
+theme_toggle = "Hell/Dunkel umschalten"
+in_progress = "in Arbeit"
+all_projects = "Alle Projekte"
+status = "Status"
+role = "Rolle"
+date = "Datum"
+tools = "Tools"
+launch_demo = "Interaktive Demo starten"
+more_work = "Mehr Arbeiten:"
+full_portfolio = "ganzes Portfolio"
+not_found = "Hier ist nichts."
+go_home = "Zur Startseite"
+date_long = "d. MMMM y"
+date_month = "MMMM y"
+date_locale = "de-DE"

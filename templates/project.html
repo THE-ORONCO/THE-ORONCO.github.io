@@ -2,23 +2,38 @@
 {% block title %}{{ page.title }} · {{ config.title }}{% endblock %}
 {% block description %}{{ page.description | default(value=config.description) }}{% endblock %}
 {% block content %}
+{#-
+  A translated project (index.de.md) only needs title, description and body:
+  every [extra] field it leaves out is taken from the default-language index.md.
+-#}
+{%- set has_base = [t for t in page.translations if t.lang == config.default_language] | length > 0 %}
+{%- if page.lang != config.default_language and has_base %}
+  {%- set base = get_page(path=page.relative_path | replace(from="." ~ page.lang ~ ".md", to=".md"), lang=config.default_language) %}
+{%- else %}
+  {%- set base = page %}
+{%- endif %}
+{%- set status = page.extra.status | default(value=base.extra.status | default(value="")) %}
+{%- set role = page.extra.role | default(value=base.extra.role | default(value="")) %}
+{%- set tools = page.extra.tools | default(value=base.extra.tools | default(value=[])) %}
+{%- set links = page.extra.links | default(value=base.extra.links | default(value=[])) %}
 <article class="project">
-  <p><a href="{{ get_url(path='@/portfolio/_index.md') }}">&larr; All projects</a></p>
+  <p><a href="{{ get_url(path='@/portfolio/_index.md', lang=lang) }}">&larr; {{ trans(key="all_projects", lang=lang) }}</a></p>
   <header>
     <h1>{{ page.title }}</h1>
     {%- if page.description %}<p class="lead">{{ page.description }}</p>{% endif %}
     <dl class="meta">
-      {%- if page.extra.status %}<dt>Status</dt><dd>{{ page.extra.status }}</dd>{% endif %}
-      {%- if page.extra.role %}<dt>Role</dt><dd>{{ page.extra.role }}</dd>{% endif %}
-      {%- if page.date %}<dt>Date</dt><dd>{{ page.date | date(format="%B %Y") }}</dd>{% endif %}
-      {%- if page.extra.tools %}<dt>Tools</dt><dd>{{ page.extra.tools | join(sep=", ") }}</dd>{% endif %}
+      {%- if status %}<dt>{{ trans(key="status", lang=lang) }}</dt><dd>{% if status == "in progress" %}{{ trans(key="in_progress", lang=lang) }}{% else %}{{ status }}{% endif %}</dd>{% endif %}
+      {%- if role %}<dt>{{ trans(key="role", lang=lang) }}</dt><dd>{{ role }}</dd>{% endif %}
+      {%- if page.date %}<dt>{{ trans(key="date", lang=lang) }}</dt><dd>{{ page.date | date(format=trans(key="date_month", lang=lang), locale=trans(key="date_locale", lang=lang)) }}</dd>{% endif %}
+      {%- if tools %}<dt>{{ trans(key="tools", lang=lang) }}</dt><dd>{{ tools | join(sep=", ") }}</dd>{% endif %}
     </dl>
   </header>
-  {{ <project_media project={page} /> }}
+  {#- media (video/demo/gallery) and its files come from the default-language page #}
+  {{ <project_media project={base} lang={lang} /> }}
   {{ page.content | safe }}
-  {%- if page.extra.links %}
+  {%- if links %}
   <ul class="links">
-    {%- for link in page.extra.links %}<li><a href="{{ link.url }}">{{ link.label }}</a></li>{% endfor %}
+    {%- for link in links %}<li><a href="{{ link.url }}">{{ link.label }}</a></li>{% endfor %}
   </ul>
   {%- endif %}
 </article>

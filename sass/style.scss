@@ -1,7 +1,21 @@
 // Draft styles: hand-written, no framework. Real design comes later.
 
+// ---- Theme ----
+// Light is the base. Dark applies when the system prefers it, unless overridden by
+// <html data-theme="light|dark"> (set from ?theme=, the toggle, or an application page default).
+
+@mixin dark-theme {
+  color-scheme: dark;
+  --bg: #121215;
+  --fg: #e6e6ea;
+  --muted: #9a9aa6;
+  --accent: #7aa7ff;
+  --surface: #1d1d22;
+  --border: #2c2c33;
+}
+
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #fdfdfd;
   --fg: #1b1b1f;
   --muted: #6b6b76;
@@ -13,15 +27,9 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121215;
-    --fg: #e6e6ea;
-    --muted: #9a9aa6;
-    --accent: #7aa7ff;
-    --surface: #1d1d22;
-    --border: #2c2c33;
-  }
+  :root:not([data-theme="light"]) { @include dark-theme; }
 }
+:root[data-theme="dark"] { @include dark-theme; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -42,18 +50,105 @@ pre { padding: 1rem; border-radius: var(--radius); overflow-x: auto; }
 .site-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding: 1.25rem 0;
   border-bottom: 1px solid var(--border);
 
-  nav { display: flex; gap: 1rem; }
+  nav { display: flex; gap: 1rem; margin-left: auto; }
   nav a { color: var(--muted); text-decoration: none; }
   nav a:hover, nav a[aria-current] { color: var(--fg); }
 }
 
 .site-title { font-weight: 700; color: var(--fg); text-decoration: none; }
+
+// ---- Language menu + theme toggle ----
+
+.prefs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+
+.lang-menu {
+  position: relative;
+
+  summary {
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    &::-webkit-details-marker { display: none; }
+    &::after { content: " \25BE"; }
+    &:hover { color: var(--fg); }
+  }
+
+  ul {
+    position: absolute;
+    right: 0;
+    z-index: 10;
+    min-width: 8rem;
+    margin: 0.25rem 0 0;
+    padding: 0.25rem;
+    list-style: none;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+  }
+
+  a, span {
+    display: block;
+    padding: 0.25rem 0.5rem;
+    border-radius: calc(var(--radius) - 2px);
+    color: var(--fg);
+    text-decoration: none;
+  }
+  a:hover { background: var(--surface); }
+  [aria-current] { font-weight: 600; }
+  .disabled { color: var(--muted); cursor: not-allowed; }
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  &:hover { color: var(--fg); }
+
+  svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  // Shows the mode you'd switch to: moon in light mode, sun in dark mode.
+  .icon-sun { display: none; }
+}
+
+@mixin dark-toggle-icons {
+  .theme-toggle .icon-sun { display: block; }
+  .theme-toggle .icon-moon { display: none; }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { @include dark-toggle-icons; }
+}
+:root[data-theme="dark"] { @include dark-toggle-icons; }
 
 main { padding: 1.5rem 0 3rem; }
 

@@ -8,22 +8,106 @@
   {%- if current_url %}
   <link rel="canonical" href="{{ current_url }}">
   {%- endif %}
+  {%- set translations = [] %}
+  {%- if page %}{% set translations = page.translations %}{% elif section %}{% set translations = section.translations %}{% endif %}
+  {%- for t in translations %}{% if t.lang != lang %}
+  <link rel="alternate" hreflang="{{ t.lang }}" href="{{ t.permalink }}">
+  {%- endif %}{% endfor %}
+  {#-
+    Theme + language preferences, resolved before first paint. Priority:
+      1. URL params ?theme=light|dark and ?lang=<code>   (stored, then removed from the address bar)
+      2. the visitor's own earlier choice (toggle / language menu, kept in localStorage)
+      3. landing defaults of an application page (block `landing_defaults`, see application.html)
+      4. system color scheme / the language of the URL
+    If the resolved language differs from this page's and a translation exists, we redirect to it.
+  -#}
+  <script>
+  (function () {
+    var cfg = {
+      lang: {{ lang | json_encode | safe }},
+      langs: {{ config.extra.languages | json_encode | safe }},
+      tr: { {%- for t in translations %}{{ t.lang | json_encode | safe }}: {{ t.permalink | json_encode | safe }}{% if not loop.last %}, {% endif %}{% endfor -%} },
+      defaults: {% block landing_defaults %}{}{% endblock %}
+    };
+    var store = {
+      get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    };
+    var q = new URLSearchParams(location.search), d = document.documentElement;
+
+    var theme = q.get("theme");
+    if (theme === "light" || theme === "dark") store.set("theme", theme);
+    else theme = store.get("theme") || cfg.defaults.theme;
+    if (theme === "light" || theme === "dark") d.dataset.theme = theme;
+
+    var lang = q.get("lang");
+    if (cfg.langs.indexOf(lang) >= 0) store.set("lang", lang);
+    else lang = store.get("lang") || cfg.defaults.lang;
+
+    if (q.has("theme") || q.has("lang")) {
+      q.delete("theme"); q.delete("lang");
+      var rest = q.toString();
+      history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+    }
+    if (lang && lang !== cfg.lang && cfg.tr[lang]) {
+      location.replace(cfg.tr[lang] + location.search + location.hash);
+    }
+  })();
+  </script>
   <link rel="icon" href="{{ get_url(path='favicon.ico') }}">
   <link rel="stylesheet" href="{{ get_url(path='style.css', cachebust=true) }}">
   {%- block head %}{% endblock %}
 </head>
 <body>
   <header class="site-header">
-    <a class="site-title" href="{{ get_url(path='/') }}">{{ config.title }}</a>
+    <a class="site-title" href="{{ get_url(path='@/_index.md', lang=lang) }}">{{ config.title }}</a>
     <nav>
       {%- for item in config.extra.nav %}
-      <a href="{{ get_url(path=item.path, trailing_slash=true) }}"{% if current_path and current_path is starting_with(pat=item.path) %} aria-current="page"{% endif %}>{{ item.name }}</a>
+      {%- set href = get_url(path=item.path, lang=lang) %}
+      <a href="{{ href }}"{% if current_url and current_url is starting_with(pat=href) %} aria-current="page"{% endif %}>{{ trans(key=item.key, lang=lang) }}</a>
       {%- endfor %}
     </nav>
+    <div class="prefs">
+      <details class="lang-menu">
+        <summary aria-label="{{ trans(key='language', lang=lang) }}">{{ lang | upper }}</summary>
+        <ul>
+          {%- for code in config.extra.languages %}
+          {%- set t = [x for x in translations if x.lang == code] | first %}
+          <li>
+            {%- if code == lang %}<span aria-current="true">{{ trans(key="language_name", lang=code) }}</span>
+            {%- elif t %}<a href="{{ t.permalink }}" hreflang="{{ code }}" lang="{{ code }}" data-lang="{{ code }}">{{ trans(key="language_name", lang=code) }}</a>
+            {%- else %}<span class="disabled" lang="{{ code }}" title="{{ trans(key='not_translated', lang=code) }}">{{ trans(key="language_name", lang=code) }}</span>
+            {%- endif %}
+          </li>
+          {%- endfor %}
+        </ul>
+      </details>
+      <button type="button" class="theme-toggle" aria-label="{{ trans(key='theme_toggle', lang=lang) }}" title="{{ trans(key='theme_toggle', lang=lang) }}">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+      </button>
+    </div>
   </header>
   <main>
     {%- block content %}{% endblock %}
   </main>
   <footer class="site-footer">&copy; {{ now() | date(format="%Y") }} {{ config.extra.author }}</footer>
+  <script>
+  (function () {
+    var d = document.documentElement;
+    function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    document.querySelector(".theme-toggle").addEventListener("click", function () {
+      var dark = d.dataset.theme ? d.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      d.dataset.theme = dark ? "light" : "dark";
+      set("theme", d.dataset.theme);
+    });
+    document.querySelectorAll(".lang-menu a[data-lang]").forEach(function (a) {
+      a.addEventListener("click", function () { set("lang", a.dataset.lang); });
+    });
+    var menu = document.querySelector(".lang-menu");
+    document.addEventListener("click", function (e) { if (!menu.contains(e.target)) menu.open = false; });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") menu.open = false; });
+  })();
+  </script>
 </body>
 </html>

@@ -1,13 +1,18 @@
 {% extends "base.html" %}
 {% block title %}{{ section.title }} · {{ config.title }}{% endblock %}
 {% block head %}
-  <link rel="alternate" type="application/atom+xml" title="{{ config.title }} blog" href="{{ get_url(path='blog/atom.xml') }}">
+  <link rel="alternate" type="application/atom+xml" title="{{ config.title }} blog" href="{{ get_url(path='blog/atom.xml', lang=lang) }}">
 {% endblock %}
 {% block content %}
+{#- Always list the default-language posts, linking the translation when there is one. #}
+{%- set posts = get_section(path="blog/_index.md", lang=config.default_language) %}
 <h1>{{ section.title }}</h1>
 <ul class="post-list">
-  {%- for p in section.pages %}
-  <li><time datetime="{{ p.date }}">{{ p.date | date(format="%Y-%m-%d") }}</time> <a href="{{ p.permalink }}">{{ p.title }}</a></li>
+  {%- for p in posts.pages %}
+  {%- set t = [x for x in p.translations if x.lang == lang] | first %}
+  <li><time datetime="{{ p.date }}">{{ p.date | date(format="%Y-%m-%d") }}</time>
+    {% if t %}<a href="{{ t.permalink }}">{{ t.title }}</a>
+    {%- else %}<a href="{{ p.permalink }}" hreflang="{{ p.lang }}">{{ p.title }}</a> <span class="badge">{{ trans(key="only_in_default", lang=lang) }}</span>{% endif %}</li>
   {%- endfor %}
 </ul>
 {% endblock %}

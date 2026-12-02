@@ -2,11 +2,13 @@
 {% block title %}{{ section.title }} · {{ config.title }}{% endblock %}
 {% block description %}{{ section.description | default(value=config.description) }}{% endblock %}
 {% block content %}
+{#- Always list the default-language projects; project_card swaps in the translation when there is one. #}
+{%- set projects = get_section(path="portfolio/_index.md", lang=config.default_language) %}
 <h1>{{ section.title }}</h1>
 {{ section.content | safe }}
 <div class="grid">
-  {%- for p in section.pages %}
-    {%- if not p.extra.hidden %}{{ <project_card project={p} /> }}{% endif %}
+  {%- for p in projects.pages %}
+    {%- if not p.extra.hidden %}{{ <project_card project={p} lang={lang} /> }}{% endif %}
   {%- endfor %}
 </div>
 {% endblock %}

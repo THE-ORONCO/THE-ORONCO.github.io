@@ -23,6 +23,35 @@ podman compose down
 Application pages are not linked anywhere, are left out of the sitemap and carry `noindex`. They are still public to anyone with the link.
 A typo in a project id fails the build.
 
+## Languages (English / German)
+
+English is the default (`/…`), German lives under `/de/…`. A German version is a file next to the English one:
+`foo.md` → `foo.de.md`, and `portfolio/<id>/index.md` → `portfolio/<id>/index.de.md`.
+A German project file only needs `title`, `description` and the body. Every `[extra]` field it leaves out (tools, media, links, …) comes from the English file.
+Listings in German show the English version (marked "nur auf Englisch") of anything that isn't translated yet.
+UI strings live in the `[translations]` tables in `zola.toml`.
+
+## Theme and language via link
+
+Both are also switchable in the header (language menu, light/dark button). Visitors' own choices are remembered in the browser.
+
+| Link | Effect |
+|---|---|
+| `…/?theme=dark` or `?theme=light` | forces the theme |
+| `…/?lang=de` or `?lang=en` | switches to that translation of the page, if one exists |
+
+Params work on every page and can be combined (`?lang=de&theme=light`). They are saved as the visitor's choice and then removed from the address bar.
+
+Application pages (only those) can also set a **first-landing default** in their front matter:
+
+```toml
+[extra]
+default_theme = "dark"   # "light" | "dark"; leave out to follow the visitor's system setting
+default_lang  = "de"     # sends visitors to the .de.md version
+```
+
+Priority: URL param > visitor's own earlier choice > application default > system setting / the language in the URL.
+
 ## Deploy
 
 Pushing to `main` runs `.github/workflows/deploy.yml` (Zola build → GitHub Pages).
@@ -42,4 +71,6 @@ One-time setup: **Settings → Pages → Source: GitHub Actions**.
   - [ ] add playable demos where possible
   - [ ] add info about me
 - [ ] add some juice to the pages (animations and reactivity to hover) 
-- [ ] add multi-language support for german and english for each page
+- [x] add multi-language support for german and english for each page
+- [x] light and dark mode
+- [ ] add a gay / trans theme (hidden and only settable via url param)

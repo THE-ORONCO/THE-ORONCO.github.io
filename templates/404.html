@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Not found · {{ config.title }}{% endblock %}
+{% block content %}
+<h1>404</h1>
+<p>Nothing here. <a href="{{ get_url(path='/') }}">Go home</a>.</p>
+{% endblock %}

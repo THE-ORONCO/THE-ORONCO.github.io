@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ config.title }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ config.description }}{% endblock %}">
+  {%- if current_url %}
+  <link rel="canonical" href="{{ current_url }}">
+  {%- endif %}
+  <link rel="icon" href="{{ get_url(path='favicon.ico') }}">
+  <link rel="stylesheet" href="{{ get_url(path='style.css', cachebust=true) }}">
+  {%- block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-title" href="{{ get_url(path='/') }}">{{ config.title }}</a>
+    <nav>
+      {%- for item in config.extra.nav %}
+      <a href="{{ get_url(path=item.path, trailing_slash=true) }}"{% if current_path and current_path is starting_with(pat=item.path) %} aria-current="page"{% endif %}>{{ item.name }}</a>
+      {%- endfor %}
+    </nav>
+  </header>
+  <main>
+    {%- block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">&copy; {{ now() | date(format="%Y") }} {{ config.extra.author }}</footer>
+</body>
+</html>

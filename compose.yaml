@@ -1,0 +1,36 @@
+# Local preview with live reload:
+#   podman compose up        ->  http://localhost:1111
+#   podman compose down      (stop)
+# Same Zola version as the GitHub Actions deploy (.github/workflows/deploy.yml).
+#
+# Folders shared from Windows into the container don't deliver file-change events,
+# so Zola serves from a Linux-side copy (/work) that a small poller keeps in sync.
+services:
+  zola:
+    image: ghcr.io/getzola/zola:v0.23.6-alpine
+    volumes:
+      - .:/site:ro
+    ports:
+      - "1111:1111"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        SRC="zola.toml content sass static templates"
+        mkdir -p /work && cd /site && cp -R $$SRC /work/
+        cd /site && find $$SRC -type f | sort > /tmp/files
+        touch /tmp/stamp
+        (
+          cd /site
+          while sleep 1; do
+            # stamp 3s in the past to tolerate clock skew between Windows and the VM
+            touch -d "@$$(( $$(date +%s) - 3 ))" /tmp/next
+            for f in $$(find $$SRC -type f -newer /tmp/stamp); do
+              cmp -s "$$f" "/work/$$f" || { mkdir -p "/work/$$(dirname "$$f")" && cp "$$f" "/work/$$f"; }
+            done
+            find $$SRC -type f | sort > /tmp/files.new
+            for f in $$(comm -23 /tmp/files /tmp/files.new); do rm -f "/work/$$f"; done
+            mv /tmp/files.new /tmp/files
+            mv /tmp/next /tmp/stamp
+          done
+        ) &
+        cd /work && exec zola serve --interface 0.0.0.0 --port 1111 --base-url localhost

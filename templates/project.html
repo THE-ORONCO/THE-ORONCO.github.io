@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} · {{ config.title }}{% endblock %}
+{% block description %}{{ page.description | default(value=config.description) }}{% endblock %}
+{% block content %}
+<article class="project">
+  <p><a href="{{ get_url(path='@/portfolio/_index.md') }}">&larr; All projects</a></p>
+  <header>
+    <h1>{{ page.title }}</h1>
+    {%- if page.description %}<p class="lead">{{ page.description }}</p>{% endif %}
+    <dl class="meta">
+      {%- if page.extra.status %}<dt>Status</dt><dd>{{ page.extra.status }}</dd>{% endif %}
+      {%- if page.extra.role %}<dt>Role</dt><dd>{{ page.extra.role }}</dd>{% endif %}
+      {%- if page.date %}<dt>Date</dt><dd>{{ page.date | date(format="%B %Y") }}</dd>{% endif %}
+      {%- if page.extra.tools %}<dt>Tools</dt><dd>{{ page.extra.tools | join(sep=", ") }}</dd>{% endif %}
+    </dl>
+  </header>
+  {{ <project_media project={page} /> }}
+  {{ page.content | safe }}
+  {%- if page.extra.links %}
+  <ul class="links">
+    {%- for link in page.extra.links %}<li><a href="{{ link.url }}">{{ link.label }}</a></li>{% endfor %}
+  </ul>
+  {%- endif %}
+</article>
+{% endblock %}

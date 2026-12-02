@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{#-
+  Curated portfolio for one application (content/for/*.md).
+    [[extra.projects]]  id = "<folder name in content/portfolio/>", note = "optional markdown"
+  Unknown ids fail the build.
+-#}
+{% block title %}{{ page.title }} · {{ config.title }}{% endblock %}
+{% block head %}
+  <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+{% block content %}
+{%- set portfolio = get_section(path="portfolio/_index.md") %}
+<article class="application">
+  <h1>{{ page.extra.position | default(value=page.title) }}{% if page.extra.company %} &middot; {{ page.extra.company }}{% endif %}</h1>
+  {{ page.content | safe }}
+  <div class="grid">
+    {%- for item in page.extra.projects %}
+      {%- set matches = [p for p in portfolio.pages if p.slug == item.id] %}
+      {%- if matches | length == 0 %}{{ throw(message="content/" ~ page.relative_path ~ ": unknown project id '" ~ item.id ~ "'") }}{% endif %}
+      {%- set project = matches | first %}
+      {%- set note = item.note | default(value="") %}
+      {{ <project_card project={project} note={note} /> }}
+    {%- endfor %}
+  </div>
+  <p>More work: <a href="{{ get_url(path='@/portfolio/_index.md') }}">full portfolio</a></p>
+</article>
+{% endblock %}

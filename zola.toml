@@ -1,0 +1,20 @@
+base_url = "https://www.the-oronco.com"
+title = "THE_ORONCO"
+description = "Tech art, shaders, tools & games"
+default_language = "en"
+
+compile_sass = true
+minify_html = true
+build_search_index = false
+# Feeds are enabled per section (only the blog has one, see content/blog/_index.md)
+generate_feeds = false
+
+[markdown.highlighting]
+theme = "catppuccin-mocha"
+
+[extra]
+author = "THE_ORONCO"
+nav = [
+  { name = "Portfolio", path = "/portfolio/" },
+  { name = "Blog", path = "/blog/" },
+]
